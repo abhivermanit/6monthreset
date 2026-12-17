@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Growth Tracker</title>
+<meta name="claude:search" content="A dated work log for career and health growth. Today lists the day’s tasks first, then the next checkpoint with its due date and the evidence it needs. Career tracks milestones with evidence, interview gates and application counts. Health logs sleep, protein, strength and cardio with eight-week trends. A weekly planner with day selection and a backup tool. Plain, calm layout with one green accent, like a task list or work journal.">
+<style>
+:root{
+  color-scheme: light;
+  --page:#F8F8F5; --surface:#FFFFFF; --ink:#202420; --muted:#56605B; --accent:#235C46; --on-accent:#FFFFFF;
+  --line:#D9DED8; --control:#748078; --error:#973525; --warning:#82581A;
+  box-sizing:border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --page:#171B19; --surface:#202522; --ink:#F1F4F1; --muted:#B2BCB5; --accent:#94D5B3; --on-accent:#171B19;
+    --line:#364139; --control:#77877D; --error:#FFAB9C; --warning:#F3CA81;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#171B19; --surface:#202522; --ink:#F1F4F1; --muted:#B2BCB5; --accent:#94D5B3; --on-accent:#171B19;
+  --line:#364139; --control:#77877D; --error:#FFAB9C; --warning:#F3CA81;
+}
+html{ height:100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+*,*::before,*::after{ box-sizing:inherit; }
+body{ margin:0; min-height:100%; background:var(--page); color:var(--ink);
+  font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-variant-numeric:tabular-nums; }
+h1{ font-size:28px; font-weight:600; line-height:1.2; margin:0; }
+h2{ font-size:20px; font-weight:600; line-height:1.3; margin:0; }
+h3{ font-size:16px; font-weight:600; line-height:1.4; margin:0; }
+p{ margin:0; }
+button,input,select,textarea{ font:inherit; color:inherit; }
+:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+a{ color:var(--accent); }
+
+.app{ display:grid; grid-template-columns:200px minmax(0,1fr); min-height:100vh; }
+.side{ position:sticky; top:env(safe-area-inset-top, 0px); height:100vh; padding:24px 12px; border-right:1px solid var(--line); display:flex; flex-direction:column; gap:4px; }
+.brand{ font-weight:600; padding:0 12px 16px; }
+.side a{ display:block; padding:10px 12px; border-radius:6px; color:var(--ink); text-decoration:none; }
+.side a:hover{ background:var(--surface); }
+.side a[aria-current="page"]{ color:var(--accent); font-weight:600; background:var(--surface); }
+.side-foot{ margin-top:auto; padding:12px; font-size:14px; color:var(--muted); }
+main{ padding:24px 32px 48px; min-width:0; }
+.page{ max-width:720px; }
+.page.wide{ max-width:none; }
+claude-header{ display:flex; align-items:baseline; gap:4px 16px; flex-wrap:wrap; margin-bottom:24px; }
+claude-header .hmeta{ font-size:14px; color:var(--muted); flex-basis:100%; order:3; margin-top:4px; }
+.settings-link{ display:none; font-size:14px; font-weight:600; margin-left:auto; }
+.savestate{ font-size:14px; color:var(--muted); }
+.savestate.bad{ color:var(--error); font-weight:600; }
+.banner{ border:1px solid var(--error); color:var(--error); border-radius:6px; padding:12px 16px; margin-bottom:24px; font-size:14px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+
+.sec{ margin-bottom:32px; }
+.sec-head{ display:flex; align-items:baseline; justify-content:space-between; gap:8px 16px; margin-bottom:8px; flex-wrap:wrap; }
+.meta, .sub{ font-size:14px; color:var(--muted); }
+.sub{ margin-top:4px; }
+.rows{ list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
+.rowi{ padding:12px 0; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:flex-start; }
+.rowi .main{ flex:1; min-width:0; }
+.check{ display:flex; gap:12px; align-items:flex-start; cursor:pointer; }
+input[type=checkbox], input[type=radio]{ width:20px; height:20px; margin:2px 0 0; accent-color:var(--accent); flex:none; cursor:pointer; }
+.title{ overflow-wrap:anywhere; }
+.rowi.done .title{ color:var(--muted); text-decoration:line-through; }
+.acts{ display:flex; gap:4px; flex-wrap:wrap; align-items:center; justify-content:flex-end; }
+.empty{ color:var(--muted); padding:12px 0; display:flex; gap:12px; align-items:center; flex-wrap:wrap; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+
+.btn{ border:0; border-radius:6px; padding:9px 16px; background:var(--accent); color:var(--on-accent); cursor:pointer; font-weight:600; font-size:16px; }
+.btn:hover{ filter:brightness(1.08); }
+.tbtn{ border:0; background:none; color:var(--accent); padding:8px; border-radius:6px; cursor:pointer; font-weight:600; font-size:14px; }
+.tbtn:hover{ text-decoration:underline; }
+.tbtn.danger{ color:var(--error); }
+.field{ border:1px solid var(--control); border-radius:6px; background:var(--surface); color:var(--ink); padding:8px 10px; min-width:0; font-size:16px; }
+select.field{ padding-right:6px; }
+.lbl{ display:flex; flex-direction:column; gap:4px; font-size:14px; color:var(--muted); }
+.lbl .field{ color:var(--ink); }
+.form{ background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:16px; display:grid; gap:12px; margin:8px 0 12px; }
+.frow{ display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+.frow > .grow{ flex:1 1 220px; }
+.ferr{ font-size:14px; color:var(--error); }
+
+.status{ font-size:14px; font-weight:600; white-space:nowrap; }
+.status.ok{ color:var(--accent); } .status.warn{ color:var(--warning); } .status.err{ color:var(--error); }
+.rowstate{ font-size:14px; display:flex; gap:4px; align-items:center; margin-top:4px; }
+.rowstate.saving{ color:var(--muted); }
+.rowstate.failed{ color:var(--error); font-weight:600; }
+.attn b{ color:var(--warning); font-weight:600; }
+.attn.err b{ color:var(--error); }
+
+details > summary{ cursor:pointer; color:var(--accent); font-weight:600; font-size:14px; padding:12px 0; }
+details > summary:hover{ text-decoration:underline; }
+.detail{ padding:4px 0 12px; display:grid; gap:12px; }
+
+.daysel{ display:flex; gap:4px; overflow-x:auto; padding:2px 2px 6px; margin-bottom:16px; }
+.daysel button{ border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:6px; padding:6px 10px; min-width:58px; cursor:pointer; text-align:center; font-size:14px; }
+.daysel button b{ display:block; font-weight:600; }
+.daysel button[aria-pressed="true"]{ border-color:var(--accent); color:var(--accent); box-shadow:inset 0 -2px 0 var(--accent); }
+.week7{ display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:16px; }
+.week7 .rowi{ flex-direction:column; gap:4px; }
+.week7 .acts{ justify-content:flex-start; }
+
+.chart{ margin-bottom:24px; }
+.chart svg{ display:block; width:100%; height:72px; margin:8px 0 4px; color:var(--line); }
+.vals{ list-style:none; margin:0; padding:0; font-size:14px; }
+.vals li{ display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--line); }
+.subrows{ display:grid; gap:8px; }
+.subrow{ display:grid; grid-template-columns:minmax(0,1fr) 72px 72px 84px auto; gap:8px; align-items:end; }
+.subrow.cardio{ grid-template-columns:minmax(0,1fr) 92px 92px auto; }
+.grid4f{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.radios{ display:flex; gap:16px; flex-wrap:wrap; }
+.radios label{ display:flex; gap:6px; align-items:center; cursor:pointer; font-size:14px; }
+.counter{ display:flex; align-items:center; gap:8px; }
+.counter b{ min-width:32px; text-align:right; }
+.loading{ color:var(--muted); padding:32px 0; }
+.bar{ height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:8px 0; }
+.bar i{ display:block; height:100%; background:var(--accent); }
+
+@media (min-width: 1100px){ h1{ font-size:32px; } }
+@media (max-width: 1099px) and (min-width: 761px){
+  .app{ grid-template-columns:150px minmax(0,1fr); }
+  main{ padding:24px 24px 48px; }
+}
+@media (max-width: 760px){
+  .app{ grid-template-columns:1fr; }
+  .side{ position:fixed; left:0; right:0; bottom:0; top:auto; height:auto; z-index:10; flex-direction:row; padding:4px 8px calc(4px + env(safe-area-inset-bottom, 0px)); border-right:0; border-top:1px solid var(--line); background:var(--surface); gap:2px; }
+  .side .brand, .side .side-foot, .side a[data-view="settings"]{ display:none; }
+  .side a{ flex:1; text-align:center; font-size:14px; padding:12px 4px; min-height:44px; }
+  .side a[aria-current="page"]{ box-shadow:inset 0 2px 0 var(--accent); background:transparent; }
+  main{ padding:16px 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .settings-link{ display:inline; }
+  .grid4f{ grid-template-columns:1fr 1fr; }
+  .subrow{ grid-template-columns:1fr 1fr 1fr; }
+  .subrow .ex{ grid-column:1 / -1; }
+  .subrow.cardio{ grid-template-columns:1fr 1fr; }
+  .rowi{ flex-wrap:wrap; }
+  .rowi .acts{ width:100%; justify-content:flex-start; padding-left:32px; }
+}
+@media (pointer: coarse){
+  .btn, .tbtn, .field, .daysel button, details > summary{ min-height:44px; }
+  .tbtn{ padding:10px 12px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" aria-label="Main">
+    <div class="brand">Growth tracker</div>
+    <a href="#today" data-view="today">Today</a>
+    <a href="#planner" data-view="planner">Planner</a>
+    <a href="#career" data-view="career">Career</a>
+    <a href="#health" data-view="health">Health</a>
+    <a href="#settings" data-view="settings">Settings</a>
+    <div class="side-foot"><span class="savestate" id="saveSide"></span></div>
+  </nav>
+  <main>
+    <claude-header>
+      <h1 id="pageTitle">Today</h1>
+      <span class="savestate" id="saveHead" aria-live="polite"></span>
+      <a class="settings-link" href="#settings">Settings</a>
+      <span class="hmeta" id="hmeta"></span>
+    </claude-header>
+    <div class="banner" id="banner" hidden></div>
+    <div id="view"><p class="loading">Loading your tracker…</p></div>
+  </main>
+</div>
+<script>
+(() => {
+"use strict";
+const LS_KEY = "growth-tracker-v2";
+const DAYS = ["mon","tue","wed","thu","fri","sat","sun"];
+const DN = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const DNL = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const CATS = [
+  { id:"linkedin", area:"career", name:"LinkedIn" }, { id:"portfolio", area:"career", name:"Portfolio" },
+  { id:"oss", area:"career", name:"Open source" }, { id:"skills", area:"career", name:"Skills" },
+  { id:"muscles", area:"health", name:"Muscles" }, { id:"diet", area:"health", name:"Diet" },
+  { id:"sleep", area:"health", name:"Sleep" }, { id:"cardio", area:"health", name:"Cardio and sports" }
+];
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+const CAREER = CATS.filter(c => c.area === "career").map(c => c.id);
+const STAGES = [["eligible","Eligible"],["applied","Applied"],["screen","Recruiter screen"],["technical","Technical round"],["offer","Offer"]];
+const VIEWS = { today:"Today", planner:"Planner", career:"Career", health:"Health", settings:"Settings" };
+
+/* ---------- helpers ---------- */
+const uid = () => Math.random().toString(36).slice(2, 10);
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const dayIdx = d => (d.getDay() + 6) % 7;
+const mondayOf = d => addDays(d, -dayIdx(d));
+const wkey = d => ymd(mondayOf(d));
+const fmt = d => `${d.getDate()} ${MON[d.getMonth()]}`;
+const fmtY = d => `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`;
+const fmtLong = d => `${DNL[dayIdx(d)]}, ${d.getDate()} ${MONL[d.getMonth()]} ${d.getFullYear()}`;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pct = p => `${Math.round(clamp(p, 0, 1) * 100)}%`;
+const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
+const hrs = m => `${Math.round((m / 60) * 10) / 10} h`;
+const clone = o => JSON.parse(JSON.stringify(o));
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k === "value") el.value = v;
+    else if (k === "checked") el.checked = !!v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  const put = kid => {
+    if (kid === null || kid === undefined || kid === false) return;
+    if (Array.isArray(kid)) return kid.forEach(put);
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  };
+  kids.forEach(put);
+  return el;
+}
+const NS = "http://www.w3.org/2000/svg";
+function s(tag, attrs) { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; }
+function catSelect(value, onChange, label, careerOnly) {
+  return h("select", { class:"field", "aria-label":label || "Category", onchange:e => onChange(e.target.value) },
+    CATS.filter(c => !careerOnly || c.area === "career").map(c => h("option", { value:c.id, text:c.name, selected:c.id === value })));
+}
+function lbl(text, control, cls) { return h("label", { class:`lbl ${cls || ""}` }, text, control); }
+
+/* ---------- seed and migration ---------- */
+const MONTH_WEEK = { "2027-01":4, "2027-02":8, "2027-03":13, "2027-04":17, "2027-05":21, "2027-06":25 };
+function monthToWeek(ym) { return MONTH_WEEK[ym] || null; }
+function seedMeta() {
+  const M = [
+    ["linkedin","Headline and About rewritten for target role",4,""],
+    ["linkedin","20 relevant connections in AI and data",13,""],
+    ["linkedin","Featured section links the flagship repo",17,""],
+    ["linkedin","4 learning posts published",25,""],
+    ["portfolio","Week-1 slice: FastAPI in Docker, 1 incident diagnosed, pytest passes",1,"A pytest result that confirms the expected diagnosis for one synthetic incident, with FastAPI running in Docker."],
+    ["portfolio","Clean clone: make up and make test pass",8,"CI run on a clean clone passes without a model key."],
+    ["portfolio","Eval report with counts and holdout",13,"Report shows hit@k, wrong-runbook rate and abstention accuracy as counts with denominators."],
+    ["portfolio","AWS deploy via Terraform, teardown verified",17,"Recorded deploy, then terraform destroy with no billable resources left."],
+    ["portfolio","TS MCP server with Vitest tests",17,"npm test passes and the server answers in an MCP client."],
+    ["portfolio","Latency measured and explained",21,"Latency breakdown from logs, including what did not help."],
+    ["portfolio","5-minute demo video recorded",25,"One correct answer, one abstention, one caught regression."],
+    ["oss","Repo chosen through the trial gate",4,"10 external PRs checked and 1 issue reproduced without paid credentials."],
+    ["oss","3 issues reproduced with minimal repro",8,""],
+    ["oss","Bug fix PR with regression test submitted",13,"PR link with a failing-then-passing test."],
+    ["oss","Technical write-up published",25,""],
+    ["skills","Eligible-posting tally done",4,"20 postings with country eligibility and required skills recorded."],
+    ["skills","4 BugsJS bugs solved",8,""],
+    ["skills","kind failure-and-rollback drill",17,"Postmortem with the evidence that ruled out the first hypothesis."],
+    ["skills","8 STAR stories written",21,""],
+    ["skills","1 real JS bug fix",21,""],
+    ["skills","12 design docs written",25,""],
+    ["skills","6 mock interviews done",25,""]
+  ];
+  const G = ["Coding: unseen problem in 45 min, no AI", "SQL: deduplicate events, handle late arrivals", "JavaScript: event loop, promises, async bug", "AI and system design: retrieval at scale", "Debugging and ops: unfamiliar failure in 30 min", "Portfolio demo and behavioral stories"];
+  const t = (text, cat, min) => ({ text, cat, min });
+  return {
+    schema: 5,
+    settings: { start:"2026-12-17", weeks:25, hours:13, role:"AI Data Platform or Applied LLM Engineer", sleep:7, protein:null, proteinDays:5, strength:3, cardio:150 },
+    milestones: M.map(([cat, title, dueWeek, criteria]) => ({ id:uid(), cat, title, dueWeek, criteria, status:"todo", proof:"" })),
+    gates: G.map(title => ({ id:uid(), title, status:"none", date:null, proof:"" })),
+    apps: { eligible:0, applied:0, screen:0, technical:0, offer:0 },
+    template: {
+      mon: [t("DSA: 2 problems","skills",60), t("Strength session","muscles",60)],
+      tue: [t("AI concept study","skills",60)],
+      wed: [t("DSA or SQL drill","skills",60), t("Strength session","muscles",60)],
+      thu: [t("Open source: issues and reviews","oss",60), t("Cardio or sport","cardio",45)],
+      fri: [t("Infra drill","skills",60), t("Strength session","muscles",60)],
+      sat: [t("Flagship app","portfolio",240)],
+      sun: [t("Open source or infra","oss",90), t("Run evals","portfolio",60), t("Interview prep","skills",30), t("Weekly log","skills",30), t("LinkedIn post or outreach","linkedin",30), t("Cardio or sport","cardio",45)]
+    }
+  };
+}
+function normalizeMeta(d, opts) {
+  const base = seedMeta();
+  const m = d ? clone(d) : base;
+  const oldSchema = (d && d.schema) || 0;
+  m.schema = 5;
+  m.settings = Object.assign({}, base.settings, m.settings || {});
+  if (!(opts && opts.restore) && oldSchema && oldSchema < 3 && m.settings.start === "2027-01-04") m.settings.start = "2026-12-17";
+  if (!Array.isArray(m.milestones)) m.milestones = base.milestones;
+  m.milestones.forEach(x => {
+    if (x.dueWeek === undefined) x.dueWeek = x.due ? monthToWeek(x.due) : null;
+    delete x.due;
+    if (oldSchema && oldSchema < 4 && /^Week-1 slice/.test(x.title || "") && x.dueWeek === 4) x.dueWeek = 1;
+    if (typeof x.proof !== "string") x.proof = "";
+    if (typeof x.criteria !== "string") x.criteria = "";
+  });
+  if (!Array.isArray(m.gates)) m.gates = base.gates;
+  m.gates.forEach(g => { if (typeof g.proof !== "string") g.proof = ""; });
+  m.apps = Object.assign({}, base.apps, m.apps || {});
+  if (!m.template || typeof m.template !== "object") m.template = base.template;
+  DAYS.forEach(k => { if (!Array.isArray(m.template[k])) m.template[k] = []; });
+  return m;
+}
+function normalizeWeek(d) {
+  const w = d ? clone(d) : {};
+  if (!Array.isArray(w.tasks)) w.tasks = [];
+  if (!w.logs || typeof w.logs !== "object") w.logs = {};
+  return w;
+}
+
+/* ---------- state ---------- */
+let meta = null, weeks = {}, store = { mode:"loading" }, downloadsApi = null, view = "today";
+const ui = {
+  weekOffset:0, plannerDay:dayIdx(today()), confirm:null, confirmTimer:null,
+  addOpen:null, draft:{ text:"", cat:"portfolio", min:30 }, editTask:null, taskDraft:null,
+  mdraft:{ title:"", cat:"portfolio", week:"" }, open:new Set(), scrollTo:null,
+  hdate:ymd(today()), hdraft:null, importData:null, importError:null, exportText:null, focusId:null, formError:null
+};
+function week(key, create) { if (!weeks[key] && create) weeks[key] = normalizeWeek(); return weeks[key] || null; }
+function tasksOn(dateStr) { const w = week(wkey(parse(dateStr))); return w ? w.tasks.filter(t => t.date === dateStr) : []; }
+function startDate() { return parse(meta.settings.start); }
+function roadmapInfo() {
+  const days = Math.round((today() - startDate()) / 86400000);
+  const total = Math.max(1, (num(meta.settings.weeks) || 25) * 7);
+  return { days, total, weeks:Math.round(total / 7), elapsed:clamp(days / total, 0, 1), week:Math.floor(days / 7) + 1 };
+}
+function roadmapLabel() {
+  const r = roadmapInfo();
+  if (r.days < 0) return `Roadmap starts in ${plural(-r.days, "day", "days")}`;
+  if (r.week > r.weeks) return "Roadmap complete";
+  return `Week ${r.week} of ${r.weeks}`;
+}
+const hasProof = x => (x.proof || "").trim().length > 0;
+function progress() {
+  const ms = meta.milestones, gs = meta.gates;
+  const md = ms.filter(m => m.status === "done" && hasProof(m)).length;
+  const gp = gs.filter(g => g.status === "pass" && hasProof(g)).length;
+  const claims = ms.filter(m => m.status === "done" && !hasProof(m)).length + gs.filter(g => g.status === "pass" && !hasProof(g)).length;
+  return { md, mt:ms.length, gp, gt:gs.length, claims, value:(md + gp) / Math.max(1, ms.length + gs.length) };
+}
+function dueDate(m) { return m.dueWeek ? addDays(startDate(), m.dueWeek * 7 - 1) : null; }
+function isLate(m) { const d = dueDate(m); return m.status !== "done" && !!d && today() > d; }
+function mStatus(m) {
+  if (m.status === "done") return hasProof(m) ? ["Evidence recorded", "ok"] : ["Marked done", "warn"];
+  if (m.status === "blocked") return ["Blocked", "err"];
+  if (isLate(m)) return ["Overdue", "err"];
+  if (m.status === "doing") return ["In progress", ""];
+  return ["Not started", ""];
+}
+function weekTasks(key) { const w = week(key); return w ? w.tasks : []; }
+function careerMinutes(key, doneOnly) { return weekTasks(key).filter(t => CAREER.includes(t.cat) && (!doneOnly || t.done)).reduce((a, t) => a + (num(t.min) || 0), 0); }
+function healthWeek(key) {
+  const w = week(key), logs = w ? w.logs : {}, st = meta.settings;
+  let strengthDays = 0, sleepSum = 0, sleepN = 0, proteinDays = 0, cardioMin = 0, cardioN = 0, volume = 0, liftN = 0, weight = null, weightDate = "";
+  for (const [date, l] of Object.entries(logs)) {
+    const lifts = (l.lifts || []).filter(x => x.ex);
+    if (lifts.length) { strengthDays++; liftN++; }
+    lifts.forEach(x => { volume += (num(x.sets) || 0) * (num(x.reps) || 0) * (num(x.kg) || 0); });
+    if (num(l.sleep) !== null) { sleepSum += num(l.sleep); sleepN++; }
+    if (num(l.protein) !== null && num(st.protein) && num(l.protein) >= num(st.protein)) proteinDays++;
+    (l.cardio || []).forEach(x => { if (num(x.min) !== null) { cardioMin += num(x.min); cardioN++; } });
+    if (num(l.weight) !== null && date >= weightDate) { weight = num(l.weight); weightDate = date; }
+  }
+  return { strengthDays, sleepAvg:sleepN ? sleepSum / sleepN : null, sleepN, proteinDays, cardioMin, cardioN, volume, liftN, weight, logged:Object.keys(logs).length };
+}
+function lastWeeks(n) { const out = [], m = mondayOf(today()); for (let i = n - 1; i >= 0; i--) out.push(ymd(addDays(m, -7 * i))); return out; }
+
+/* ---------- persistence ---------- */
+const dirty = new Map();          // doc key -> edit version
+const toDelete = new Set();       // week keys to delete
+const failedKeys = new Set();     // doc keys whose last write failed
+const pendingItems = new Map();   // item id -> doc key
+let saveTimer = null, saving = false, editVersion = 0, renderPending = false;
+function pendingCount() { return dirty.size + toDelete.size; }
+function updateSaveText() {
+  let t;
+  if (store.mode === "loading") t = "";
+  else if (store.mode === "db" && !store.canSave) t = "Not saved";
+  else if (failedKeys.size) t = `Not saved: ${plural(failedKeys.size, "change", "changes")} waiting`;
+  else if (pendingCount()) t = "Saving…";
+  else t = store.mode === "local" ? "Saved in this browser" : "Saved";
+  for (const id of ["saveHead", "saveSide"]) { const el = document.getElementById(id); el.textContent = t; el.classList.toggle("bad", /^Not saved/.test(t)); }
+}
+function showBanner(t, action) {
+  const b = document.getElementById("banner");
+  b.replaceChildren();
+  if (t) { b.append(h("span", { text:t })); if (action) b.append(h("button", { class:"tbtn danger", type:"button", text:action.label, onclick:action.run })); }
+  b.hidden = !t;
+}
+function itemState(id) {
+  if (!pendingItems.has(id)) return null;
+  return failedKeys.has(pendingItems.get(id)) ? "failed" : "saving";
+}
+function rowState(id) {
+  const st = itemState(id);
+  if (!st) return null;
+  if (st === "saving") return h("div", { class:"rowstate saving", text:"Saving…" });
+  return h("div", { class:"rowstate failed" }, "Not saved", h("button", { class:"tbtn danger", type:"button", text:"Retry", onclick:retrySave }));
+}
+function touch(key, itemId, quiet) {
+  dirty.set(key, ++editVersion);
+  if (itemId) pendingItems.set(itemId, key);
+  if (!quiet) render();
+  updateSaveText();
+  clearTimeout(saveTimer);
+  if (store.mode === "db" && !store.canSave) return;
+  saveTimer = setTimeout(flush, 600);
+}
+function retrySave() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 0); }
+function clearItems(key) { for (const [id, k] of Array.from(pendingItems.entries())) if (k === key) pendingItems.delete(id); }
+function softRender() {
+  const a = document.activeElement;
+  if (a && document.getElementById("view").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { renderPending = true; return; }
+  render();
+}
+document.addEventListener("focusout", () => { if (renderPending) setTimeout(() => { if (!renderPending) return; const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && document.getElementById("view").contains(a)) return; renderPending = false; render(); }, 0); });
+async function flush() {
+  if (store.mode === "local") {
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ meta, weeks })); dirty.clear(); toDelete.clear(); failedKeys.clear(); pendingItems.clear(); showBanner(""); }
+    catch (e) { for (const k of dirty.keys()) failedKeys.add(k); showBanner("Not saved. Browser storage is full or blocked. Export a backup in Settings.", { label:"Retry", run:retrySave }); }
+    updateSaveText(); softRender();
+    return;
+  }
+  if (store.mode !== "db" || !store.canSave) return;
+  if (saving) { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 400); return; }
+  saving = true;
+  for (const key of Array.from(toDelete)) {
+    try { await store.coll.doc("w-" + key).delete(); toDelete.delete(key); failedKeys.delete("del-" + key); }
+    catch (e) { failedKeys.add("del-" + key); }
+  }
+  for (const [key, version] of Array.from(dirty.entries())) {
+    try {
+      if (key === "meta") await store.coll.doc("meta").set(clone(meta));
+      else if (weeks[key]) await store.coll.doc("w-" + key).set(clone(weeks[key]));
+      failedKeys.delete(key);
+      if (dirty.get(key) === version) { dirty.delete(key); clearItems(key); }
+    } catch (e) { failedKeys.add(key); }
+  }
+  saving = false;
+  if (failedKeys.size) showBanner("Some changes are not saved. They stay on this page until a retry works.", { label:"Retry", run:retrySave });
+  else showBanner("");
+  updateSaveText(); softRender();
+  const retryable = Array.from(dirty.keys()).some(k => !failedKeys.has(k));
+  if (retryable) { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 600); }
+}
+function useLocal(msg) {
+  let saved = null;
+  try { const raw = localStorage.getItem(LS_KEY); if (raw) saved = JSON.parse(raw); } catch (e) {}
+  meta = normalizeMeta(saved && saved.meta); weeks = {};
+  if (saved && saved.weeks) for (const [k, v] of Object.entries(saved.weeks)) weeks[k] = normalizeWeek(v);
+  store = { mode:"local" };
+  if (msg) showBanner(msg);
+  updateSaveText(); render();
+}
+function init() {
+  render();
+  let settled = false, unsub = null;
+  const timer = setTimeout(() => {
+    if (settled) return; settled = true; if (unsub) unsub();
+    useLocal("Saved data did not load in 10 seconds. Changes now save in this browser only. Export a backup in Settings.");
+  }, 10000);
+  const fail = () => { if (settled) return; settled = true; clearTimeout(timer); if (unsub) unsub(); useLocal(null); };
+  if (!window.claude || typeof window.claude.use !== "function") { fail(); return; }
+  window.claude.use("downloads").then(d => { downloadsApi = d; }).catch(() => {});
+  Promise.all([window.claude.use("db"), window.claude.use("user")]).then(([db, user]) => {
+    if (settled) return;
+    if (!db || !user) return fail();
+    return user.id().then(id => {
+      if (settled) return;
+      if (!id) return fail();
+      const coll = db.collection("data/users/" + id);
+      unsub = coll.onSnapshot(snap => {
+        if (settled || snap.metadata.fromCache) return;
+        settled = true; clearTimeout(timer);
+        setTimeout(() => { if (unsub) unsub(); }, 0);
+        let m = null; const w = {};
+        snap.docs.forEach(d => {
+          if (d.id === "meta") m = d.data();
+          else if (d.id.startsWith("w-")) w[d.id.slice(2)] = normalizeWeek(d.data());
+        });
+        meta = normalizeMeta(m); weeks = w;
+        store = { mode:"db", coll, canSave:true };
+        updateSaveText(); render();
+      }, () => fail());
+    });
+  }).catch(fail);
+}
+
+/* ---------- confirm (no browser dialogs) ---------- */
+function armed(id) { return ui.confirm === id; }
+function confirmBtn(id, label, confirmLabel, action, cls) {
+  return h("button", { class:armed(id) ? "btn" : `tbtn ${cls || ""}`, style:armed(id) ? "background:var(--error);color:var(--on-accent)" : null, type:"button", text:armed(id) ? confirmLabel : label,
+    onclick:() => {
+      if (!armed(id)) { ui.confirm = id; clearTimeout(ui.confirmTimer); ui.confirmTimer = setTimeout(() => { ui.confirm = null; render(); }, 5000); render(); return; }
+      ui.confirm = null; clearTimeout(ui.confirmTimer); action();
+    } });
+}
+
+/* ---------- tasks ---------- */
+function findTask(id) {
+  for (const [key, w] of Object.entries(weeks)) { const i = w.tasks.findIndex(t => t.id === id); if (i >= 0) return { key, w, i, t:w.tasks[i] }; }
+  return null;
+}
+function addTask(dateStr, text, cat, min) {
+  const key = wkey(parse(dateStr)), t = { id:uid(), date:dateStr, text, cat, min:num(min) || 0, done:false };
+  week(key, true).tasks.push(t);
+  touch(key, t.id);
+}
+function moveTask(id, dateStr) {
+  const f = findTask(id); if (!f || f.t.date === dateStr) return;
+  const toKey = wkey(parse(dateStr));
+  f.w.tasks.splice(f.i, 1); f.t.date = dateStr;
+  week(toKey, true).tasks.push(f.t);
+  if (f.key !== toKey) dirty.set(f.key, ++editVersion);
+  touch(toKey, f.t.id);
+}
+function deleteTask(id) { const f = findTask(id); if (!f) return; f.w.tasks.splice(f.i, 1); pendingItems.delete(id); touch(f.key); }
+function overdueTasks() {
+  const t = ymd(today()), from = ymd(addDays(today(), -14)), out = [];
+  for (const w of Object.values(weeks)) w.tasks.forEach(x => { if (!x.done && x.date < t && x.date >= from) out.push(x); });
+  return out.sort((a, b) => a.date < b.date ? -1 : 1);
+}
+function addForm(dateStr, id) {
+  const d = ui.draft;
+  const title = h("input", { class:"field", type:"text", value:d.text, id:"addtitle", oninput:e => { d.text = e.target.value; ui.formError = null; } });
+  const submit = () => {
+    if (!d.text.trim()) { ui.formError = "Enter a task title."; ui.focusId = "addtitle"; render(); return; }
+    const v = d.text.trim(); d.text = ""; ui.formError = null; ui.focusId = "addtitle"; addTask(dateStr, v, d.cat, d.min);
+  };
+  title.addEventListener("keydown", e => { if (e.key === "Enter") submit(); if (e.key === "Escape") { ui.addOpen = null; render(); } });
+  ui.focusId = ui.focusId || "addtitle";
+  return h("div", { class:"form", role:"group", "aria-label":"Add task" },
+    h("div", { class:"frow" },
+      lbl("Task", title, "grow"),
+      lbl("Category", catSelect(d.cat, v => { d.cat = v; })),
+      lbl("Planned minutes", h("input", { class:"field", type:"number", min:"0", step:"15", value:String(d.min), style:"width:110px", oninput:e => { d.min = num(e.target.value) || 0; } }))),
+    ui.formError ? h("p", { class:"ferr", text:ui.formError }) : null,
+    h("div", { class:"frow" }, h("button", { class:"btn", type:"button", text:"Add task", onclick:submit }), h("button", { class:"tbtn", type:"button", text:"Cancel", onclick:() => { ui.addOpen = null; ui.formError = null; render(); } })));
+}
+function taskRow(t, opts) {
+  opts = opts || {};
+  if (ui.editTask === t.id) return taskEditRow(t, opts);
+  const cb = h("input", { type:"checkbox", checked:t.done, id:"cb-" + t.id });
+  cb.addEventListener("change", () => {
+    t.done = cb.checked; ui.focusId = "cb-" + t.id;
+    const li = cb.closest("li"), nb = li && (li.nextElementSibling || li.previousElementSibling);
+    const nbCb = nb && nb.querySelector("input[type=checkbox]");
+    ui.focusFallback = nbCb ? nbCb.id : "tasks-h";
+    touch(wkey(parse(t.date)), t.id);
+  });
+  const subText = `${CAT[t.cat] ? CAT[t.cat].name : "Other"}, ${t.min || 0} min planned${opts.showDate ? `, planned for ${fmt(parse(t.date))}` : ""}`;
+  const acts = h("div", { class:"acts" },
+    opts.moveToday ? h("button", { class:"tbtn", type:"button", text:"Move to today", onclick:() => moveTask(t.id, ymd(today())) }) : null,
+    opts.moveWithin ? moveSelect(t, opts.moveWithin) : null,
+    h("button", { class:"tbtn", type:"button", text:"Edit", "aria-label":`Edit ${t.text}`, onclick:() => { ui.editTask = t.id; ui.taskDraft = { text:t.text, cat:t.cat, min:t.min || 0, date:t.date }; ui.focusId = "et-" + t.id; render(); } }));
+  return h("li", { class:`rowi${t.done ? " done" : ""}`, id:"row-" + t.id, draggable:opts.drag ? "true" : null, ondragstart:opts.drag ? (e => { e.dataTransfer.setData("text/plain", t.id); e.dataTransfer.effectAllowed = "move"; }) : null },
+    h("div", { class:"main" }, h("label", { class:"check" }, cb, h("span", {}, h("span", { class:"title", text:t.text }), h("div", { class:"sub", text:subText }))), rowState(t.id)),
+    acts);
+}
+function moveSelect(t, mon) {
+  const sel = h("select", { class:"field", "aria-label":`Move ${t.text} to another day`, style:"font-size:14px;padding:6px 8px", onchange:e => { if (e.target.value) moveTask(t.id, e.target.value); } },
+    h("option", { value:"", text:"Move to…" }),
+    DAYS.map((_, i) => { const ds = ymd(addDays(mon, i)); return ds === t.date ? null : h("option", { value:ds, text:`${DNL[i]} ${fmt(addDays(mon, i))}` }); }));
+  return sel;
+}
+function taskEditRow(t) {
+  const d = ui.taskDraft;
+  const title = h("input", { class:"field", type:"text", value:d.text, id:"et-" + t.id, oninput:e => { d.text = e.target.value; } });
+  const save = () => {
+    if (!d.text.trim()) return;
+    t.text = d.text.trim(); t.cat = d.cat; t.min = num(d.min) || 0;
+    const newDate = d.date || t.date;
+    ui.editTask = null; ui.focusId = "cb-" + t.id;
+    if (newDate !== t.date) moveTask(t.id, newDate); else touch(wkey(parse(t.date)), t.id);
+  };
+  title.addEventListener("keydown", e => { if (e.key === "Enter") save(); if (e.key === "Escape") { ui.editTask = null; render(); } });
+  return h("li", { class:"rowi", id:"row-" + t.id },
+    h("div", { class:"main form", role:"group", "aria-label":`Edit ${t.text}` },
+      h("div", { class:"frow" }, lbl("Task", title, "grow"), lbl("Category", catSelect(d.cat, v => { d.cat = v; })),
+        lbl("Planned minutes", h("input", { class:"field", type:"number", min:"0", step:"15", value:String(d.min), style:"width:110px", oninput:e => { d.min = e.target.value; } })),
+        lbl("Date", h("input", { class:"field", type:"date", value:d.date, oninput:e => { d.date = e.target.value; } }))),
+      h("div", { class:"frow" }, h("button", { class:"btn", type:"button", text:"Save task", onclick:save }),
+        h("button", { class:"tbtn", type:"button", text:"Cancel", onclick:() => { ui.editTask = null; render(); } }),
+        confirmBtn("deltask-" + t.id, "Delete task", "Confirm delete", () => { ui.editTask = null; deleteTask(t.id); }, "danger"))));
+}
+
+/* ---------- Today ---------- */
+function attention() {
+  const out = [], st = meta.settings, r = roadmapInfo(), key = wkey(today()), di = dayIdx(today());
+  meta.milestones.filter(isLate).forEach(m => out.push({ lvl:"err", b:"Overdue", t:`${m.title}. Was due ${fmtY(dueDate(m))}.` }));
+  meta.milestones.filter(m => m.status === "blocked").forEach(m => out.push({ lvl:"warn", b:"Blocked", t:m.title }));
+  const p = progress();
+  if (p.claims) out.push({ lvl:"warn", b:"Evidence needed", t:`${plural(p.claims, "item is", "items are")} marked done or passed without evidence.` });
+  if (r.days >= 0 && r.week <= r.weeks) {
+    const target = (num(st.hours) || 0) * 60, expected = target * (di + 1) / 7, done = careerMinutes(key, true);
+    if (target && di >= 2 && done < expected * 0.8) out.push({ lvl:"warn", b:"Roadmap time", t:`${hrs(done)} of planned work done. About ${hrs(expected)} expected by today.` });
+  }
+  const hw = healthWeek(key);
+  if (num(st.strength) && hw.strengthDays + (6 - di) < num(st.strength)) out.push({ lvl:"warn", b:"Strength", t:`${hw.strengthDays} of ${st.strength} sessions. Not enough days left this week.` });
+  if (num(st.sleep) && hw.sleepN >= 3 && hw.sleepAvg < num(st.sleep)) out.push({ lvl:"warn", b:"Sleep", t:`Average ${hw.sleepAvg.toFixed(1)} h. Target ${st.sleep} h.` });
+  if (meta.apps.applied >= 10 && meta.apps.screen === 0) out.push({ lvl:"err", b:"Applications", t:`${meta.apps.applied} applied and 0 screens. Review targeting and résumé evidence.` });
+  return out;
+}
+function nextCheckpoint() {
+  return meta.milestones.filter(m => m.status !== "done" || !hasProof(m)).sort((a, b) => (a.dueWeek || 999) - (b.dueWeek || 999))[0] || null;
+}
+function checkpointBlock(m, expanded) {
+  const d = dueDate(m), [stText, stCls] = mStatus(m);
+  const daysLeft = d ? Math.round((d - today()) / 86400000) : null;
+  const when = d ? `Due ${fmtY(d)}` : "No due date";
+  const extra = d && daysLeft > 0 ? `, ${plural(daysLeft, "day", "days")} left` : d && daysLeft === 0 ? ", due today" : "";
+  return h("div", { class:"rowi", style:"border-top:1px solid var(--line)" },
+    h("div", { class:"main" },
+      h("p", { class:"title", style:"font-weight:600", text:m.title }),
+      h("p", { class:"sub" }, h("span", { style:"color:var(--ink);font-weight:600", text:when }), `${extra}. ${CAT[m.cat] ? CAT[m.cat].name : ""}, week ${m.dueWeek || "–"}.`),
+      m.criteria ? h("p", { class:"sub", text:`Evidence needed: ${m.criteria}` }) : null,
+      expanded && m.proof ? h("p", { class:"sub", text:`Evidence: ${m.proof}` }) : null,
+      rowState(m.id)),
+    h("div", { class:"acts", style:"flex-direction:column;align-items:flex-end" },
+      h("span", { class:`status ${stCls}`, text:stText }),
+      expanded ? null : h("a", { class:"tbtn", href:"#career", text:"Open in Career", onclick:() => { ui.open.add(m.id); ui.scrollTo = "m-" + m.id; } })));
+}
+function renderToday(root) {
+  const tStr = ymd(today()), all = tasksOn(tStr), open = all.filter(t => !t.done), done = all.filter(t => t.done);
+  const sec = h("section", { class:"sec", "aria-labelledby":"tasks-h" });
+  sec.append(h("div", { class:"sec-head" }, h("h2", { id:"tasks-h", tabindex:"-1", text:"Tasks" }),
+    ui.addOpen === "today" || !all.length ? null : h("button", { class:"tbtn", type:"button", text:"Add task", onclick:() => { ui.addOpen = "today"; render(); } })));
+  if (ui.addOpen === "today") sec.append(addForm(tStr));
+  if (!all.length && ui.addOpen !== "today") sec.append(h("div", { class:"empty" }, "No tasks planned.", h("button", { class:"tbtn", type:"button", text:"Add task", onclick:() => { ui.addOpen = "today"; render(); } })));
+  if (open.length) sec.append(h("ul", { class:"rows" }, open.map(t => taskRow(t))));
+  else if (all.length) sec.append(h("p", { class:"meta", style:"padding:12px 0", text:"All of today’s tasks are done." }));
+  if (done.length) sec.append(h("details", { open:ui.open.has("done-today") || null, ontoggle:e => { if (e.target.open) ui.open.add("done-today"); else ui.open.delete("done-today"); } },
+    h("summary", { text:`Completed (${done.length})` }), h("ul", { class:"rows" }, done.map(t => taskRow(t)))));
+  root.append(sec);
+
+  const nx = nextCheckpoint();
+  if (nx) root.append(h("section", { class:"sec", "aria-labelledby":"cp-h" }, h("div", { class:"sec-head" }, h("h2", { id:"cp-h", text:"Next checkpoint" })), checkpointBlock(nx, false),
+    h("p", { class:"meta", style:"margin-top:8px", text:"A checked task records work. It does not pass the checkpoint. Add evidence in Career." })));
+
+  const od = overdueTasks();
+  if (od.length) root.append(h("section", { class:"sec", "aria-labelledby":"od-h" }, h("div", { class:"sec-head" }, h("h2", { id:"od-h", text:"Unfinished from earlier days" })),
+    h("ul", { class:"rows" }, od.slice(0, 8).map(t => taskRow(t, { moveToday:true, showDate:true })))));
+
+  const att = attention();
+  if (att.length) root.append(h("section", { class:"sec", "aria-labelledby":"att-h" }, h("div", { class:"sec-head" }, h("h2", { id:"att-h", text:"Needs attention" })),
+    h("ul", { class:"rows" }, att.slice(0, 6).map(a => h("li", { class:`rowi attn ${a.lvl}` }, h("p", {}, h("b", { text:`${a.b}: ` }), a.t))))));
+}
+
+/* ---------- Planner ---------- */
+function renderPlanner(root) {
+  const mon = addDays(mondayOf(today()), 7 * ui.weekOffset), sun = addDays(mon, 6), key = ymd(mon), w = week(key), tasks = w ? w.tasks : [];
+  const seven = window.matchMedia("(min-width: 1400px)").matches;
+  const range = mon.getMonth() === sun.getMonth() ? `${mon.getDate()}–${sun.getDate()} ${MON[sun.getMonth()]} ${sun.getFullYear()}` : `${fmt(mon)} – ${fmtY(sun)}`;
+  root.append(h("div", { class:"sec-head" }, h("h2", { text:range }),
+    h("div", { class:"acts" },
+      h("button", { class:"tbtn", type:"button", text:"Previous week", onclick:() => { ui.weekOffset--; ui.addOpen = null; render(); } }),
+      ui.weekOffset ? h("button", { class:"tbtn", type:"button", text:"This week", onclick:() => { ui.weekOffset = 0; ui.plannerDay = dayIdx(today()); render(); } }) : null,
+      h("button", { class:"tbtn", type:"button", text:"Next week", onclick:() => { ui.weekOffset++; ui.addOpen = null; render(); } }))));
+  if (!tasks.length) root.append(h("div", { class:"empty", style:"margin-bottom:16px" }, "This week has no tasks.",
+    h("button", { class:"btn", type:"button", text:"Fill from weekly rhythm", onclick:() => {
+      const wk = week(key, true);
+      DAYS.forEach((dk, i) => (meta.template[dk] || []).forEach(t => wk.tasks.push({ id:uid(), date:ymd(addDays(mon, i)), text:t.text, cat:t.cat, min:num(t.min) || 0, done:false })));
+      touch(key);
+    } })));
+  const dayList = i => {
+    const date = addDays(mon, i), ds = ymd(date), list = tasks.filter(t => t.date === ds), addId = "day-" + ds;
+    const sec = h("section", { class:"sec", "aria-label":`${DNL[i]} ${fmt(date)}` });
+    sec.append(h("div", { class:"sec-head" }, h("h3", { text:`${DNL[i]} ${fmt(date)}${ds === ymd(today()) ? ", today" : ""}` }),
+      ui.addOpen === addId ? null : h("button", { class:"tbtn", type:"button", text:"Add task", onclick:() => { ui.addOpen = addId; render(); } })));
+    if (ui.addOpen === addId) sec.append(addForm(ds));
+    if (list.length) sec.append(h("ul", { class:"rows" }, list.map(t => taskRow(t, { moveWithin:mon, drag:seven }))));
+    else if (ui.addOpen !== addId) sec.append(h("p", { class:"meta", style:"padding:12px 0;border-top:1px solid var(--line)", text:"No tasks planned." }));
+    if (seven) {
+      sec.addEventListener("dragover", e => e.preventDefault());
+      sec.addEventListener("drop", e => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); if (id) moveTask(id, ds); });
+    }
+    return sec;
+  };
+  if (seven) root.append(h("div", { class:"week7" }, DAYS.map((_, i) => dayList(i))));
+  else {
+    root.append(h("div", { class:"daysel", role:"group", "aria-label":"Choose a day" }, DAYS.map((_, i) => {
+      const ds = ymd(addDays(mon, i)), list = tasks.filter(t => t.date === ds);
+      return h("button", { type:"button", "aria-pressed":String(ui.plannerDay === i), "aria-label":`${DNL[i]}, ${list.filter(t => t.done).length} of ${list.length} done`, onclick:() => { ui.plannerDay = i; ui.addOpen = null; render(); } },
+        h("b", { text:DN[i] }), `${list.filter(t => t.done).length}/${list.length}`);
+    })));
+    root.append(dayList(ui.plannerDay));
+  }
+  const planned = tasks.filter(t => CAREER.includes(t.cat)).reduce((a, t) => a + (num(t.min) || 0), 0);
+  root.append(h("p", { class:"meta", text:`Roadmap work this week: ${hrs(careerMinutes(key, true))} completed of ${hrs(planned)} planned. Weekly target ${meta.settings.hours || 0} h. Minutes are planned time, not measured work.` }));
+}
+
+/* ---------- Career ---------- */
+function renderCareer(root) {
+  const p = progress(), r = roadmapInfo();
+  const nx = nextCheckpoint();
+  if (nx) root.append(h("section", { class:"sec" }, h("div", { class:"sec-head" }, h("h2", { text:"Next checkpoint" })), checkpointBlock(nx, true)));
+
+  let pace = "";
+  if (r.days >= 0) { const dlt = p.value - r.elapsed; pace = dlt > 0.05 ? " Ahead of time used." : dlt < -0.05 ? " Behind time used." : " On pace with time used."; }
+  root.append(h("section", { class:"sec", "aria-labelledby":"prog-h" },
+    h("div", { class:"sec-head" }, h("h2", { id:"prog-h", text:"Progress" }), h("span", { class:"meta", text:roadmapLabel() })),
+    h("ul", { class:"rows" },
+      h("li", { class:"rowi" }, h("div", { class:"main" }, h("p", { text:`Checklist progress: ${p.md + p.gp} of ${p.mt + p.gt} (${pct(p.value)})` }), h("div", { class:"bar", role:"img", "aria-label":`Checklist progress ${pct(p.value)}` }, h("i", { style:`width:${pct(p.value)}` })),
+        h("p", { class:"sub", text:`Time used: ${pct(r.elapsed)}.${pace} Counts only milestones and gates with evidence.` }))),
+      h("li", { class:"rowi" }, h("p", { text:`Milestones with evidence: ${p.md} of ${p.mt}` })),
+      h("li", { class:"rowi" }, h("p", { text:`Interview gates passed: ${p.gp} of ${p.gt}` })),
+      h("li", { class:"rowi" }, h("p", { text:`Applications sent: ${meta.apps.applied}. Recruiter screens: ${meta.apps.screen}.` }))),
+    p.claims ? h("p", { class:"sub", style:"color:var(--warning)", text:`${plural(p.claims, "item is", "items are")} marked done or passed without evidence. Add evidence to count them.` }) : null));
+
+  const mList = meta.milestones.slice().sort((a, b) => (a.dueWeek || 999) - (b.dueWeek || 999));
+  const md = ui.mdraft;
+  const mTitle = h("input", { class:"field", type:"text", value:md.title, id:"mtitle", oninput:e => { md.title = e.target.value; ui.formError = null; } });
+  const addM = () => {
+    if (!md.title.trim()) { ui.formError = "Enter a milestone title."; ui.focusId = "mtitle"; render(); return; }
+    const m = { id:uid(), cat:md.cat, title:md.title.trim(), dueWeek:num(md.week) ? Math.round(num(md.week)) : null, criteria:"", status:"todo", proof:"" };
+    meta.milestones.push(m); md.title = ""; md.week = ""; ui.addOpen = null; ui.formError = null; touch("meta", m.id);
+  };
+  mTitle.addEventListener("keydown", e => { if (e.key === "Enter") addM(); });
+  root.append(h("section", { class:"sec", "aria-labelledby":"ms-h" },
+    h("div", { class:"sec-head" }, h("h2", { id:"ms-h", text:"Milestones" }), ui.addOpen === "milestone" ? null : h("button", { class:"tbtn", type:"button", text:"Add milestone", onclick:() => { ui.addOpen = "milestone"; ui.focusId = "mtitle"; render(); } })),
+    ui.addOpen === "milestone" ? h("div", { class:"form" },
+      h("div", { class:"frow" }, lbl("Milestone: a result you can show", mTitle, "grow"), lbl("Category", catSelect(md.cat, v => { md.cat = v; }, "Category", true)),
+        lbl("Due week", h("input", { class:"field", type:"number", min:"1", max:String(meta.settings.weeks || 25), value:md.week, style:"width:100px", oninput:e => { md.week = e.target.value; } }))),
+      ui.formError ? h("p", { class:"ferr", text:ui.formError }) : null,
+      h("div", { class:"frow" }, h("button", { class:"btn", type:"button", text:"Add milestone", onclick:addM }), h("button", { class:"tbtn", type:"button", text:"Cancel", onclick:() => { ui.addOpen = null; ui.formError = null; render(); } }))) : null,
+    h("ul", { class:"rows" }, mList.map(milestoneRow))));
+
+  root.append(h("section", { class:"sec", "aria-labelledby":"gates-h" },
+    h("div", { class:"sec-head" }, h("h2", { id:"gates-h", text:"Interview gates" }), h("span", { class:"meta", text:`Passed: ${p.gp} of ${p.gt}` })),
+    h("p", { class:"meta", style:"margin-bottom:8px", text:"Pass a gate only on an unseen problem. Record which mock or problem, and the time taken." }),
+    h("ul", { class:"rows" }, meta.gates.map(gateRow))));
+
+  root.append(h("section", { class:"sec", "aria-labelledby":"apps-h" },
+    h("div", { class:"sec-head" }, h("h2", { id:"apps-h", text:"Applications" })),
+    h("p", { class:"meta", style:"margin-bottom:8px", text:"Counts only. An application is not evidence that a gate passed." }),
+    h("ul", { class:"rows" }, STAGES.map(([k, label]) => h("li", { class:"rowi" },
+      h("p", { class:"main", text:label }),
+      h("div", { class:"counter" },
+        h("button", { class:"tbtn", type:"button", "aria-label":`Decrease ${label}`, text:"Decrease", onclick:() => { meta.apps[k] = Math.max(0, (meta.apps[k] || 0) - 1); touch("meta", "apps"); } }),
+        h("b", { text:String(meta.apps[k] || 0), "aria-live":"polite" }),
+        h("button", { class:"tbtn", type:"button", "aria-label":`Increase ${label}`, text:"Increase", onclick:() => { meta.apps[k] = (meta.apps[k] || 0) + 1; touch("meta", "apps"); } }))))),
+    rowState("apps")));
+  if (ui.scrollTo) { const id = ui.scrollTo; ui.scrollTo = null; setTimeout(() => { const el = document.getElementById(id); if (el) el.scrollIntoView({ block:"start" }); }, 0); }
+}
+function milestoneRow(m) {
+  const [stText, stCls] = mStatus(m), d = dueDate(m);
+  const det = h("details", { open:ui.open.has(m.id) || null, ontoggle:e => { if (e.target.open) ui.open.add(m.id); else ui.open.delete(m.id); } },
+    h("summary", { text:"Details" }),
+    h("div", { class:"detail" },
+      h("div", { class:"frow" },
+        lbl("Status", h("select", { class:"field", onchange:e => { m.status = e.target.value; touch("meta", m.id); } },
+          [["todo","Not started"],["doing","In progress"],["done","Done"],["blocked","Blocked"]].map(([v, l]) => h("option", { value:v, text:l, selected:m.status === v })))),
+        lbl("Due week", h("input", { class:"field", type:"number", min:"1", max:String(meta.settings.weeks || 25), value:m.dueWeek ?? "", style:"width:100px", onchange:e => { const v = num(e.target.value); m.dueWeek = v ? Math.round(v) : null; touch("meta", m.id); } }))),
+      lbl("Pass condition", h("input", { class:"field", type:"text", value:m.criteria || "", onchange:e => { m.criteria = e.target.value.trim(); touch("meta", m.id); } })),
+      lbl("Evidence: test output, commit, PR or a short note", h("input", { class:"field", type:"text", value:m.proof || "", onchange:e => { m.proof = e.target.value.trim(); touch("meta", m.id); } })),
+      lbl("Title", h("input", { class:"field", type:"text", value:m.title, onchange:e => { const v = e.target.value.trim(); if (v) { m.title = v; touch("meta", m.id); } } })),
+      h("div", {}, confirmBtn("delm-" + m.id, "Delete milestone", "Confirm delete", () => { meta.milestones = meta.milestones.filter(x => x.id !== m.id); ui.open.delete(m.id); touch("meta"); }, "danger"))));
+  return h("li", { class:"rowi", id:"m-" + m.id },
+    h("div", { class:"main" },
+      h("p", { class:"title", text:m.title }),
+      h("p", { class:"sub", text:`${CAT[m.cat] ? CAT[m.cat].name : ""}, ${d ? `due ${fmtY(d)} (week ${m.dueWeek})` : "no due week"}` }),
+      rowState(m.id), det),
+    h("span", { class:`status ${stCls}`, text:stText }));
+}
+function gateRow(g) {
+  const name = "gate-" + g.id;
+  return h("li", { class:"rowi" },
+    h("div", { class:"main" },
+      h("p", { text:g.title }),
+      h("p", { class:"sub", text:g.date ? `Last attempt ${fmtY(parse(g.date))}` : "No attempt yet" }),
+      h("div", { class:"radios", role:"radiogroup", "aria-label":`Result for ${g.title}`, style:"margin-top:8px" },
+        [["none","Not tried"],["retry","Retry"],["pass","Pass"]].map(([v, l]) => h("label", {},
+          h("input", { type:"radio", name, value:v, checked:g.status === v, onchange:() => { g.status = v; g.date = v === "none" ? null : ymd(today()); touch("meta", g.id); } }), l))),
+      g.status !== "none" ? lbl("Evidence: which mock or problem, and the time taken", h("input", { class:"field", type:"text", value:g.proof || "", style:"margin-top:4px", onchange:e => { g.proof = e.target.value.trim(); touch("meta", g.id); } })) : null,
+      rowState(g.id)),
+    h("span", { class:`status ${g.status === "pass" ? (hasProof(g) ? "ok" : "warn") : g.status === "retry" ? "warn" : ""}`, text:g.status === "pass" ? (hasProof(g) ? "Passed, evidence recorded" : "Marked passed") : g.status === "retry" ? "Retry" : "Not tried" }));
+}
+
+/* ---------- Health ---------- */
+function loadDraft() {
+  const l = (week(wkey(parse(ui.hdate))) || { logs:{} }).logs[ui.hdate];
+  ui.hdraft = l ? clone(l) : { sleep:"", weight:"", protein:"", kcal:"", lifts:[], cardio:[] };
+  ["sleep","weight","protein","kcal"].forEach(k => { if (ui.hdraft[k] === null || ui.hdraft[k] === undefined) ui.hdraft[k] = ""; });
+  if (!Array.isArray(ui.hdraft.lifts)) ui.hdraft.lifts = [];
+  if (!Array.isArray(ui.hdraft.cardio)) ui.hdraft.cardio = [];
+}
+function renderHealth(root) {
+  if (!ui.hdraft) loadDraft();
+  const st = meta.settings, d = ui.hdraft, logKey = wkey(parse(ui.hdate));
+  const existing = !!((week(logKey) || { logs:{} }).logs[ui.hdate]);
+  const nIn = (k, label, step) => lbl(label, h("input", { class:"field", type:"number", inputmode:"decimal", step:step || "any", min:"0", value:d[k], oninput:e => { d[k] = e.target.value; } }));
+  root.append(h("section", { class:"sec", "aria-labelledby":"log-h" },
+    h("div", { class:"sec-head" }, h("h2", { id:"log-h", text:`Log for ${fmtLong(parse(ui.hdate))}` }),
+      h("button", { class:"btn", type:"button", text:existing ? "Update log" : "Save log", onclick:saveLog })),
+    h("div", { class:"frow", style:"margin-bottom:12px" },
+      lbl("Date", h("input", { class:"field", type:"date", value:ui.hdate, onchange:e => { if (!e.target.value) return; ui.hdate = e.target.value; loadDraft(); render(); } })),
+      ui.hdate !== ymd(today()) ? h("button", { class:"tbtn", type:"button", text:"Today", onclick:() => { ui.hdate = ymd(today()); loadDraft(); render(); } }) : null),
+    h("div", { class:"form" },
+      h("div", { class:"grid4f" }, nIn("sleep", "Sleep (hours)", "0.25"), nIn("weight", "Bodyweight (kg)", "0.1"), nIn("protein", "Protein (g)", "1"), nIn("kcal", "Calories (kcal, optional)", "10")),
+      d.lifts.length ? h("div", { class:"subrows" }, h("h3", { text:"Strength" }), d.lifts.map((x, i) => h("div", { class:"subrow" },
+        lbl("Exercise", h("input", { class:"field", type:"text", value:x.ex || "", oninput:e => { x.ex = e.target.value; } }), "ex"),
+        lbl("Sets", h("input", { class:"field", type:"number", min:"0", value:x.sets ?? "", oninput:e => { x.sets = e.target.value; } })),
+        lbl("Reps", h("input", { class:"field", type:"number", min:"0", value:x.reps ?? "", oninput:e => { x.reps = e.target.value; } })),
+        lbl("Weight (kg)", h("input", { class:"field", type:"number", min:"0", step:"0.5", value:x.kg ?? "", oninput:e => { x.kg = e.target.value; } })),
+        h("button", { class:"tbtn danger", type:"button", text:"Remove", "aria-label":`Remove exercise ${i + 1}`, onclick:() => { d.lifts.splice(i, 1); render(); } })))) : null,
+      d.cardio.length ? h("div", { class:"subrows" }, h("h3", { text:"Cardio and sports" }), d.cardio.map((x, i) => h("div", { class:"subrow cardio" },
+        lbl("Activity", h("input", { class:"field", type:"text", value:x.type || "", oninput:e => { x.type = e.target.value; } }), "ex"),
+        lbl("Minutes", h("input", { class:"field", type:"number", min:"0", value:x.min ?? "", oninput:e => { x.min = e.target.value; } })),
+        lbl("Distance (km)", h("input", { class:"field", type:"number", min:"0", step:"0.1", value:x.km ?? "", oninput:e => { x.km = e.target.value; } })),
+        h("button", { class:"tbtn danger", type:"button", text:"Remove", "aria-label":`Remove activity ${i + 1}`, onclick:() => { d.cardio.splice(i, 1); render(); } })))) : null,
+      h("div", { class:"frow" },
+        h("button", { class:"tbtn", type:"button", text:"Add exercise", onclick:() => { d.lifts.push({ ex:"", sets:"", reps:"", kg:"" }); render(); } }),
+        h("button", { class:"tbtn", type:"button", text:"Add cardio", onclick:() => { d.cardio.push({ type:"", min:"", km:"" }); render(); } }),
+        h("span", { style:"flex:1" }),
+        existing ? confirmBtn("dellog", "Delete this log", "Confirm delete", () => { delete week(logKey, true).logs[ui.hdate]; loadDraft(); touch(logKey, "log-" + ui.hdate); }, "danger") : null),
+      rowState("log-" + ui.hdate))));
+
+  const key = wkey(today()), hw = healthWeek(key), di = dayIdx(today());
+  const row = (label, value) => h("li", { class:"rowi" }, h("p", { class:"main", text:label }), h("b", { style:"font-weight:600", text:value }));
+  root.append(h("section", { class:"sec", "aria-labelledby":"tw-h" },
+    h("div", { class:"sec-head" }, h("h2", { id:"tw-h", text:"This week" }), h("a", { href:"#settings", class:"tbtn", text:"Change targets" })),
+    h("ul", { class:"rows" },
+      row("Strength sessions", num(st.strength) ? `${hw.strengthDays} of ${st.strength}, ${plural(6 - di, "day", "days")} left` : "No target"),
+      row("Average sleep", hw.sleepN ? `${hw.sleepAvg.toFixed(1)} h over ${plural(hw.sleepN, "night", "nights")}${num(st.sleep) ? `, target ${st.sleep} h` : ""}` : "Not logged"),
+      row("Protein target days", num(st.protein) ? `${hw.proteinDays} of ${st.proteinDays || 0}, target ${st.protein} g` : "Set a target in Settings"),
+      row("Cardio", hw.cardioN ? `${hw.cardioMin} min${num(st.cardio) ? ` of ${st.cardio} min` : ""}` : "Not logged"))));
+
+  const ws = lastWeeks(8), data = ws.map(k => healthWeek(k));
+  root.append(h("section", { class:"sec", "aria-labelledby":"tr-h" },
+    h("div", { class:"sec-head" }, h("h2", { id:"tr-h", text:"Trends, last 8 weeks" })),
+    chart("Average sleep", "h", data.map(x => x.sleepAvg), ws, num(st.sleep)),
+    chart("Training volume (sets × reps × kg)", "kg", data.map(x => x.liftN ? x.volume : null), ws),
+    chart("Cardio", "min", data.map(x => x.cardioN ? x.cardioMin : null), ws, num(st.cardio)),
+    chart("Bodyweight, last value each week", "kg", data.map(x => x.weight), ws, null, true)));
+
+  const recent = [];
+  for (const w of Object.values(weeks)) for (const [date, l] of Object.entries(w.logs)) recent.push([date, l]);
+  recent.sort((a, b) => a[0] < b[0] ? 1 : -1);
+  root.append(h("section", { class:"sec", "aria-labelledby":"rl-h" }, h("div", { class:"sec-head" }, h("h2", { id:"rl-h", text:"Recent logs" })),
+    recent.length ? h("ul", { class:"rows" }, recent.slice(0, 10).map(([date, l]) => h("li", { class:"rowi" },
+      h("div", { class:"main" }, h("p", { text:fmtLong(parse(date)) }), h("p", { class:"sub", text:logSummary(l) })),
+      h("button", { class:"tbtn", type:"button", text:"Edit", onclick:() => { ui.hdate = date; loadDraft(); render(); window.scrollTo(0, 0); } }))))
+    : h("p", { class:"meta", text:"No logs yet." })));
+}
+function logSummary(l) {
+  const p = [];
+  if (num(l.sleep) !== null) p.push(`${l.sleep} h sleep`);
+  const lifts = (l.lifts || []).filter(x => x.ex);
+  if (lifts.length) p.push(plural(lifts.length, "exercise", "exercises"));
+  const cm = (l.cardio || []).reduce((a, x) => a + (num(x.min) || 0), 0);
+  if (cm) p.push(`${cm} min cardio`);
+  if (num(l.protein) !== null) p.push(`${l.protein} g protein`);
+  if (num(l.weight) !== null) p.push(`${l.weight} kg`);
+  return p.join(", ") || "Empty log";
+}
+function saveLog() {
+  const d = ui.hdraft;
+  const clean = {
+    sleep:num(d.sleep), weight:num(d.weight), protein:num(d.protein), kcal:num(d.kcal),
+    lifts:d.lifts.filter(x => (x.ex || "").trim()).map(x => ({ ex:x.ex.trim(), sets:num(x.sets), reps:num(x.reps), kg:num(x.kg) })),
+    cardio:d.cardio.filter(x => (x.type || "").trim() || num(x.min) !== null).map(x => ({ type:(x.type || "").trim(), min:num(x.min), km:num(x.km) }))
+  };
+  const k = wkey(parse(ui.hdate));
+  week(k, true).logs[ui.hdate] = clean;
+  loadDraft();
+  touch(k, "log-" + ui.hdate);
+}
+function chart(title, unit, vals, ws, target, line) {
+  const W = 240, H = 72, n = vals.length, present = vals.map((v, i) => [v, i]).filter(([v]) => v !== null && v !== undefined);
+  const nums = present.map(([v]) => v);
+  const svg = s("svg", { viewBox:`0 0 ${W} ${H}`, preserveAspectRatio:"none", "aria-hidden":"true" });
+  let lo = 0, hi = Math.max(1, ...nums, target || 0);
+  if (line && nums.length) { lo = Math.min(...nums) - 1; hi = Math.max(...nums) + 1; }
+  const y = v => H - 4 - ((v - lo) / (hi - lo || 1)) * (H - 12);
+  const bw = W / n;
+  svg.append(s("line", { x1:0, x2:W, y1:H - 4, y2:H - 4, stroke:"currentColor", "stroke-width":"1", "vector-effect":"non-scaling-stroke" }));
+  if (target && !line) svg.append(s("line", { x1:0, x2:W, y1:y(target), y2:y(target), stroke:"var(--muted)", "stroke-dasharray":"3 3", "stroke-width":"1", "vector-effect":"non-scaling-stroke" }));
+  if (line) {
+    const pts = present.map(([v, i]) => `${(i + 0.5) * bw},${y(v)}`);
+    if (pts.length > 1) svg.append(s("polyline", { points:pts.join(" "), fill:"none", stroke:"var(--accent)", "stroke-width":"2", "vector-effect":"non-scaling-stroke" }));
+    present.forEach(([v, i]) => svg.append(s("circle", { cx:(i + 0.5) * bw, cy:y(v), r:2.5, fill:"var(--accent)" })));
+  } else present.forEach(([v, i]) => svg.append(s("rect", { x:i * bw + bw * 0.2, y:y(v), width:bw * 0.6, height:Math.max(1, H - 4 - y(v)), fill:"var(--accent)", "fill-opacity":i === n - 1 ? "1" : "0.6" })));
+  const r1 = v => Math.round(v * 10) / 10;
+  const missing = n - present.length;
+  let summary;
+  if (!present.length) summary = "Not logged in the last 8 weeks.";
+  else {
+    const latest = vals[n - 1];
+    const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
+    summary = `${latest === null || latest === undefined ? "This week: not logged." : `This week: ${r1(latest)} ${unit}.`} Average of logged weeks: ${r1(avg)} ${unit}.${missing ? ` ${plural(missing, "week", "weeks")} not logged.` : ""}${target && !line ? ` Target ${target} ${unit}.` : ""}`;
+  }
+  return h("div", { class:"chart" },
+    h("h3", { text:`${title}, ${unit}` }),
+    present.length ? svg : null,
+    h("p", { class:"sub", text:summary }),
+    h("details", {}, h("summary", { text:"Show values" }),
+      h("ul", { class:"vals" }, ws.map((k, i) => h("li", {}, h("span", { text:`Week of ${fmt(parse(k))}` }), h("span", { text:vals[i] === null || vals[i] === undefined ? "Not logged" : `${r1(vals[i])} ${unit}` }))))));
+}
+
+/* ---------- Settings ---------- */
+function renderSettings(root) {
+  const st = meta.settings;
+  const sIn = (k, label, type, extra) => lbl(label, h("input", Object.assign({ class:"field", type, value:st[k] ?? "", onchange:e => { st[k] = type === "number" ? num(e.target.value) : e.target.value; touch("meta", "settings", true); updateHeader(); } }, extra || {})));
+  root.append(h("section", { class:"sec", "aria-labelledby":"rm-h" }, h("div", { class:"sec-head" }, h("h2", { id:"rm-h", text:"Roadmap" })),
+    h("div", { class:"form" }, h("div", { class:"frow" }, sIn("start", "Start date", "date"), sIn("weeks", "Length (weeks)", "number", { min:"1", max:"104", style:"width:110px" }), sIn("hours", "Roadmap hours a week", "number", { min:"0", step:"0.5", style:"width:150px" })),
+      sIn("role", "Target role", "text"),
+      h("p", { class:"meta", text:"Milestone due dates move with the start date. Planned tasks keep their dates." }), rowState("settings"))));
+
+  root.append(h("section", { class:"sec", "aria-labelledby":"wr-h" },
+    h("div", { class:"sec-head" }, h("h2", { id:"wr-h", text:"Weekly rhythm" })),
+    h("p", { class:"meta", style:"margin-bottom:8px", text:"The planner uses this to fill an empty week." }),
+    DAYS.map((dk, i) => h("details", { open:ui.open.has("rh-" + dk) || null, ontoggle:e => { if (e.target.open) ui.open.add("rh-" + dk); else ui.open.delete("rh-" + dk); } },
+      h("summary", { text:`${DNL[i]} (${plural(meta.template[dk].length, "task", "tasks")})` }),
+      h("div", { class:"detail" },
+        meta.template[dk].map((t, j) => h("div", { class:"frow" },
+          lbl("Task", h("input", { class:"field", type:"text", value:t.text, onchange:e => { t.text = e.target.value; touch("meta", "settings", true); } }), "grow"),
+          lbl("Category", catSelect(t.cat, v => { t.cat = v; touch("meta", "settings", true); })),
+          lbl("Minutes", h("input", { class:"field", type:"number", min:"0", step:"15", value:String(t.min ?? 0), style:"width:96px", onchange:e => { t.min = num(e.target.value) || 0; touch("meta", "settings", true); } })),
+          h("button", { class:"tbtn danger", type:"button", text:"Remove", "aria-label":`Remove ${t.text} from ${DNL[i]}`, onclick:() => { meta.template[dk].splice(j, 1); touch("meta", "settings"); } }))),
+        h("div", {}, h("button", { class:"tbtn", type:"button", text:`Add task to ${DNL[i]}`, onclick:() => { meta.template[dk].push({ text:"New task", cat:"skills", min:30 }); touch("meta", "settings"); } })))))));
+
+  root.append(h("section", { class:"sec", "aria-labelledby":"ht-h" }, h("div", { class:"sec-head" }, h("h2", { id:"ht-h", text:"Health targets" })),
+    h("div", { class:"form" }, h("div", { class:"frow" },
+      sIn("strength", "Strength sessions a week", "number", { min:"0", style:"width:170px" }), sIn("sleep", "Sleep a night (hours)", "number", { min:"0", step:"0.25", style:"width:170px" }),
+      sIn("cardio", "Cardio a week (minutes)", "number", { min:"0", step:"5", style:"width:170px" }), sIn("protein", "Protein a day (g)", "number", { min:"0", style:"width:170px" }),
+      sIn("proteinDays", "Protein target days a week", "number", { min:"0", max:"7", style:"width:170px" })),
+      h("p", { class:"meta", text:"Leave a target empty to stop tracking it." }))));
+
+  const file = h("input", { type:"file", accept:"application/json,.json", class:"field", style:"max-width:100%" });
+  file.addEventListener("change", () => {
+    const f = file.files && file.files[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const o = JSON.parse(String(reader.result));
+        if (!o || o.app !== "growth-tracker" || ![2, 3, 4, 5].includes(o.schema) || !o.meta || typeof o.weeks !== "object") throw new Error("bad");
+        ui.importData = o; ui.importError = null;
+      } catch (e) { ui.importData = null; ui.importError = "This file is not a Growth Tracker backup. Choose a file you exported from this page."; }
+      render();
+    };
+    reader.readAsText(f);
+  });
+  const weeksNow = Object.keys(weeks).length;
+  root.append(h("section", { class:"sec", "aria-labelledby":"bk-h" }, h("div", { class:"sec-head" }, h("h2", { id:"bk-h", text:"Backup" })),
+    h("p", { class:"meta", style:"margin-bottom:12px", text:store.mode === "db" ? "Data saves to your account. Export a copy each month." : "Data saves in this browser only. Export a copy each week." }),
+    h("div", { class:"frow" }, h("button", { class:"btn", type:"button", text:"Export backup", onclick:exportData }), lbl("Restore from a backup file", file)),
+    ui.exportText ? h("div", { style:"margin-top:12px" }, h("p", { class:"meta", style:"margin-bottom:4px", text:"Download is not available here. Copy this text and save it as a .json file." }), h("textarea", { class:"field", readonly:true, style:"width:100%;min-height:140px;font-family:ui-monospace,Menlo,monospace;font-size:12px", "aria-label":"Backup text" }, ui.exportText)) : null,
+    ui.importError ? h("p", { class:"ferr", style:"margin-top:8px", text:ui.importError }) : null,
+    ui.importData ? h("div", { class:"form" },
+      h("p", { text:`This backup is from ${String(ui.importData.exportedAt || "").slice(0, 10) || "an unknown date"} and has ${plural(Object.keys(ui.importData.weeks).length, "week", "weeks")} of tasks and logs. Restoring replaces your current settings, milestones, gates, application counts, weekly rhythm and ${plural(weeksNow, "week", "weeks")} of tasks and logs.` }),
+      h("div", { class:"frow" }, confirmBtn("import", "Restore this backup", "Confirm: replace all data", restoreData), h("button", { class:"tbtn", type:"button", text:"Cancel", onclick:() => { ui.importData = null; render(); } }))) : null));
+
+  root.append(h("section", { class:"sec", "aria-labelledby":"rs-h" }, h("div", { class:"sec-head" }, h("h2", { id:"rs-h", text:"Reset" })),
+    h("p", { class:"meta", style:"margin-bottom:8px", text:`Reset deletes ${plural(weeksNow, "week", "weeks")} of tasks and logs, all milestone evidence, gate results and application counts, and restores the starter plan. Export a backup first.` }),
+    confirmBtn("reset", "Reset to the starter plan", "Confirm: delete all data", resetAll, "danger")));
+  root.append(h("p", { class:"meta", text:"Growth Tracker version 3.1. Frozen: changes only for bugs that lose data or block use." }));
+}
+function exportData() {
+  const text = JSON.stringify({ app:"growth-tracker", schema:5, exportedAt:new Date().toISOString(), meta, weeks }, null, 2);
+  const filename = `growth-tracker-${ymd(today())}.json`;
+  if (downloadsApi) downloadsApi.save({ filename, data:text }).then(() => { ui.exportText = null; }).catch(err => { if (err && err.code === "declined") return; ui.exportText = text; render(); });
+  else { ui.exportText = text; render(); }
+}
+function restoreData() {
+  const o = ui.importData; if (!o) return;
+  const oldKeys = Object.keys(weeks);
+  meta = normalizeMeta(o.meta, { restore:true }); weeks = {};
+  for (const [k, v] of Object.entries(o.weeks)) weeks[k] = normalizeWeek(v);
+  oldKeys.forEach(k => { if (!weeks[k]) toDelete.add(k); });
+  Object.keys(weeks).forEach(k => dirty.set(k, ++editVersion));
+  ui.importData = null; ui.hdraft = null;
+  touch("meta", "settings");
+}
+function resetAll() {
+  Object.keys(weeks).forEach(k => toDelete.add(k));
+  meta = seedMeta(); weeks = {}; ui.hdraft = null; ui.open.clear();
+  touch("meta", "settings");
+}
+
+/* ---------- render + routing ---------- */
+function updateHeader() {
+  const meta2 = document.getElementById("hmeta");
+  if (!meta) { meta2.textContent = ""; return; }
+  meta2.textContent = view === "today" ? `${fmtLong(today())}. ${roadmapLabel()}.` : roadmapLabel();
+}
+function render() {
+  renderPending = false;
+  document.getElementById("pageTitle").textContent = VIEWS[view];
+  document.querySelectorAll(".side a[data-view]").forEach(a => { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const root = document.getElementById("view");
+  if (!meta) { root.replaceChildren(h("p", { class:"loading", text:"Loading your tracker…" })); return; }
+  updateHeader();
+  const page = h("div", { class:`page${view === "planner" ? " wide" : ""}` });
+  if (view === "today") renderToday(page);
+  else if (view === "planner") renderPlanner(page);
+  else if (view === "career") renderCareer(page);
+  else if (view === "health") renderHealth(page);
+  else renderSettings(page);
+  const prevId = document.activeElement && document.activeElement.id;
+  root.replaceChildren(page);
+  const want = ui.focusId || prevId, fb = ui.focusFallback;
+  ui.focusId = null; ui.focusFallback = null;
+  if (want) {
+    const el = document.getElementById(want);
+    if (el) el.focus();
+    if (document.activeElement !== el && fb) { const f = document.getElementById(fb); if (f) f.focus(); }
+  }
+}
+function route() {
+  const v = (location.hash || "#today").slice(1);
+  view = Object.prototype.hasOwnProperty.call(VIEWS, v) ? v : "today";
+  ui.editTask = null; ui.confirm = null; ui.exportText = null; ui.addOpen = null; ui.formError = null;
+  render();
+  if (!ui.scrollTo) window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+window.matchMedia("(min-width: 1400px)").addEventListener("change", () => { if (view === "planner") render(); });
+route();
+init();
+})();
+</script>
+</body>
+</html>
